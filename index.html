@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>MR KAVIYA | KERNEL ELITE – Premium Optimizer</title>
+  <!-- Tailwind + Font Awesome -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Firebase SDK (compat version) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+  <style>
+    /* global glass + grid + animations */
+    body {
+      background: #0a0c12;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    .grid-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(59,130,246,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59,130,246,0.08) 1px, transparent 1px);
+      background-size: 50px 50px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glass-card, .glass-nav, .glass-modal {
+      background: rgba(15, 25, 45, 0.55);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 2rem;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+    .glass-nav {
+      background: rgba(10, 15, 27, 0.7);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(0, 180, 255, 0.3);
+    }
+    .premium-badge {
+      background: linear-gradient(135deg, #f59e0b, #eab308);
+      box-shadow: 0 0 12px rgba(245,158,11,0.5);
+    }
+    .countdown-timer {
+      font-family: monospace;
+      letter-spacing: 1px;
+    }
+    .hover-glow:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 35px -12px rgba(0, 180, 255, 0.3);
+      border-color: rgba(0, 212, 255, 0.6);
+      transition: all 0.2s ease;
+    }
+    .btn-premium {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border: none;
+    }
+    .btn-free {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(59,130,246,0.6);
+    }
+    .loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #05070c;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      transition: opacity 0.6s ease;
+    }
+    .progress-bar {
+      width: 260px;
+      height: 4px;
+      background: #1e2a3a;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #a855f7);
+      transition: width 0.08s linear;
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0f1222; }
+    ::-webkit-scrollbar-thumb { background: #2d3e6e; border-radius: 10px; }
+    /* premium UI enhancements */
+    .premium-glow {
+      box-shadow: 0 0 15px rgba(245,158,11,0.4);
+      border-color: #f59e0b;
+    }
+  </style>
+</head>
+<body class="text-white antialiased">
+<div class="grid-bg"></div>
+
+<!-- LOADING SCREEN -->
+<div id="loadingScreen" class="loading-screen">
+  <div class="text-3xl font-bold mb-4 bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">MR KAVIYA</div>
+  <div class="text-sm text-gray-400 mb-3">Loading Kernel Modules...</div>
+  <div class="progress-bar"><div id="loadFill" class="progress-fill"></div></div>
+  <div id="loadPercent" class="mt-2 text-blue-300 text-xs font-mono">0%</div>
+</div>
+
+<!-- GLASS NAVIGATION -->
+<nav class="glass-nav fixed top-0 w-full z-50 py-3 px-5 md:px-8">
+  <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between">
+    <div class="text-2xl font-extrabold tracking-tight"><span class="bg-gradient-to-r from-cyan-300 to-purple-500 bg-clip-text text-transparent">MR KAVIYA</span><span class="text-xs ml-1 text-blue-300">KERNEL</span></div>
+    <div class="hidden md:flex space-x-6 text-sm font-medium">
+      <a href="#home" class="hover:text-cyan-300 transition">Home</a>
+      <a href="#functions" class="hover:text-cyan-300 transition">Functions</a>
+      <a href="#freefire" class="hover:text-cyan-300 transition">Free Fire Sensi</a>
+      <a href="#guide" class="hover:text-cyan-300 transition">Guide</a>
+      <a href="#download" class="hover:text-cyan-300 transition">Download</a>
+      <a href="#contact" class="hover:text-cyan-300 transition">Contact</a>
+      <button id="loginNavBtn" class="bg-white/10 px-4 py-1.5 rounded-full border border-blue-500/40 hover:bg-blue-600/30 transition">Login</button>
+      <button id="adminNavBtn" class="text-gray-300 hover:text-purple-300 transition"><i class="fas fa-user-cog"></i> Admin</button>
+    </div>
+    <div class="md:hidden flex gap-3">
+      <button id="mobileLoginBtn" class="bg-white/10 px-3 py-1 rounded-full text-sm"><i class="fas fa-key"></i></button>
+      <button id="mobileAdminBtn" class="text-purple-300"><i class="fas fa-cog"></i></button>
+      <button id="menuBtn" class="text-2xl"><i class="fas fa-bars"></i></button>
+    </div>
+  </div>
+  <div id="mobileMenu" class="md:hidden hidden flex-col bg-black/70 backdrop-blur-xl rounded-2xl mt-3 p-4 space-y-3 text-center">
+    <a href="#home" class="block py-1">Home</a><a href="#functions" class="block py-1">Functions</a><a href="#freefire" class="block py-1">Free Fire Sensi</a><a href="#guide" class="block py-1">Guide</a><a href="#download" class="block py-1">Download</a><a href="#contact" class="block py-1">Contact</a>
+  </div>
+</nav>
+
+<main class="pt-28 md:pt-32 px-5 max-w-7xl mx-auto relative z-10">
+  <!-- HERO SECTION -->
+  <section id="home" class="mb-20 text-center md:text-left">
+    <div class="glass-card p-8 md:p-12 backdrop-blur-xl transition-all duration-300" id="heroCard">
+      <h1 class="text-4xl md:text-6xl font-black bg-gradient-to-r from-blue-300 via-purple-400 to-pink-400 bg-clip-text text-transparent">MR KAVIYA — KERNEL ELITE</h1>
+      <p class="text-gray-300 text-lg md:text-2xl mt-4 max-w-3xl mx-auto md:mx-0">The Ultimate Windows 10 Optimizer for Professional Gamers</p>
+      <div class="flex flex-wrap gap-5 justify-center md:justify-start mt-8">
+        <a href="#download" class="bg-gradient-to-r from-blue-600 to-purple-600 px-8 py-3 rounded-full font-bold shadow-xl hover:scale-105 transition" id="heroFreeBtn">⚡ FREE DOWNLOAD</a>
+        <button id="premiumHeroBtn" class="bg-white/10 border border-purple-500 px-8 py-3 rounded-full font-semibold backdrop-blur hover:bg-purple-500/30 transition">✨ UNLOCK PREMIUM</button>
+      </div>
+      <div id="siteNotice" class="mt-6 text-sm text-amber-300 bg-black/30 p-2 rounded-full inline-block px-5"></div>
+      <!-- premium user info (hidden initially) -->
+      <div id="premiumUserInfo" class="hidden mt-6 p-4 rounded-xl bg-black/40 border border-yellow-500/50">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div><i class="fas fa-crown text-yellow-400 text-2xl mr-2"></i><span class="font-bold text-lg">Premium User</span> <span id="proBadge" class="premium-badge text-black text-xs font-bold px-2 py-1 rounded-full ml-2">PRO</span></div>
+          <div><i class="fas fa-hourglass-half text-cyan-300"></i> License expires in: <span id="expiryCountdown" class="font-mono text-yellow-300 font-bold">--</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FUNCTIONS SECTION (dynamic) -->
+  <section id="functions" class="mb-20">
+    <h2 class="text-3xl md:text-4xl font-bold mb-2 text-center"><span class="border-b border-blue-500 pb-1">Kernel Functions</span></h2>
+    <p class="text-center text-gray-400 mb-10">Low-level system tweaks • Maximum performance</p>
+    <div id="functionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+  </section>
+
+  <!-- FREE FIRE SENSI -->
+  <section id="freefire" class="mb-20">
+    <div class="glass-card p-6 md:p-8">
+      <h2 class="text-3xl font-bold flex items-center gap-3"><i class="fab fa-free-fire text-red-500"></i> Free Fire Sensi & Config</h2>
+      <p class="text-gray-300 mt-2">Professional sensitivity settings + zero recoil configs</p>
+      <div class="grid md:grid-cols-2 gap-6 mt-6">
+        <div class="bg-black/30 p-5 rounded-2xl border border-blue-500/30"><i class="fas fa-tachometer-alt text-cyan-400 text-2xl"></i><h3 class="text-xl font-bold mt-2">DPI / General</h3><p class="text-sm">DPI: 400 • Sensitivity: 85% • Red Dot: 90%</p></div>
+        <div class="bg-black/30 p-5 rounded-2xl border border-blue-500/30"><i class="fas fa-crosshairs text-purple-400 text-2xl"></i><h3 class="text-xl font-bold mt-2">Headshot Master</h3><p class="text-sm">Drag shot optimized, aim assist 100%, precise gloo wall tricks</p></div>
+        <div class="bg-black/30 p-5 rounded-2xl border border-blue-500/30"><i class="fas fa-sliders-h text-green-400 text-2xl"></i><h3 class="text-xl font-bold mt-2">Advanced Config</h3><p class="text-sm">.ini tweaks for 0 input lag, extreme FPS unlock</p></div>
+        <div class="bg-black/30 p-5 rounded-2xl border border-blue-500/30"><i class="fas fa-file-alt text-yellow-400 text-2xl"></i><h3 class="text-xl font-bold mt-2">Pro Player Guide</h3><p class="text-sm">Updated weekly for BOOYAH pass</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUIDE -->
+  <section id="guide" class="mb-20">
+    <div class="glass-card p-6 md:p-8">
+      <h2 class="text-3xl font-bold">📘 Pro Optimizer Guide</h2>
+      <div class="grid md:grid-cols-3 gap-5 mt-6">
+        <div class="bg-white/5 rounded-xl p-4"><i class="fas fa-microchip text-cyan-300 text-2xl"></i><h3 class="font-bold mt-2">Process Manager</h3><p class="text-sm text-gray-300">Kill 30+ background tasks & telemetry</p></div>
+        <div class="bg-white/5 rounded-xl p-4"><i class="fas fa-bolt text-yellow-300 text-2xl"></i><h3 class="font-bold mt-2">Input Lag Lock</h3><p class="text-sm text-gray-300">Force 0.5ms response, USB tweaks</p></div>
+        <div class="bg-white/5 rounded-xl p-4"><i class="fas fa-database text-green-300 text-2xl"></i><h3 class="font-bold mt-2">Registry Cleaner</h3><p class="text-sm text-gray-300">Deep scan + NTFS optimization</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD SECTION -->
+  <section id="download" class="mb-20">
+    <div class="glass-card p-8 text-center">
+      <h2 class="text-3xl font-bold">⚡ Download MR KAVIYA Optimizer</h2>
+      <div class="flex flex-wrap justify-center gap-6 mt-8">
+        <a id="freeDownloadBtn" href="#" class="bg-blue-700/40 border border-blue-400 px-8 py-3 rounded-full text-lg font-semibold hover:bg-blue-700/70 transition backdrop-blur">📀 Free Version (Win10)</a>
+        <button id="premiumDownloadTrigger" class="bg-gradient-to-r from-purple-700 to-blue-700 px-8 py-3 rounded-full text-lg font-bold shadow-lg transition hover:scale-105">💎 Premium Unlock →</button>
+      </div>
+      <div id="premiumLinkContainer" class="mt-5 hidden">
+        <a id="premiumDirectLink" href="#" class="text-cyan-300 underline text-xl font-bold">🔓 Download Premium Optimizer (Unlocked)</a>
+      </div>
+      <p class="text-gray-400 text-sm mt-4">* Premium includes Kernel Priority Tuning & Lifetime updates</p>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="mb-20">
+    <div class="glass-card p-6 md:p-8">
+      <h2 class="text-3xl font-bold">📧 Contact Support</h2>
+      <form id="contactForm" class="mt-5 space-y-4 max-w-lg">
+        <input type="text" placeholder="Your name" class="w-full bg-black/40 border border-white/20 rounded-xl p-3 backdrop-blur">
+        <input type="email" placeholder="Email" class="w-full bg-black/40 border border-white/20 rounded-xl p-3 backdrop-blur">
+        <textarea rows="3" placeholder="Optimization request" class="w-full bg-black/40 border border-white/20 rounded-xl p-3 backdrop-blur"></textarea>
+        <button type="submit" class="bg-blue-600 px-6 py-2 rounded-full w-full">Send Message</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="text-center text-gray-500 text-sm py-8 border-t border-white/10 mt-10">© 2025 MR KAVIYA — Kernel Elite | Windows 10 Optimizer | All trademarks reserved</footer>
+
+<!-- MODALS -->
+<div id="licenseModal" class="fixed inset-0 flex items-center justify-center z-[60] hidden backdrop-blur-md bg-black/50 transition-all">
+  <div class="glass-modal w-[90%] max-w-md p-6 rounded-2xl border border-blue-400/60 relative">
+    <button id="closeLicenseModal" class="absolute top-3 right-4 text-gray-300 text-xl">&times;</button>
+    <h3 class="text-2xl font-bold mb-2 text-center">🔐 Premium Access</h3>
+    <p class="text-sm text-gray-300 text-center">Enter your MR KAVIYA license key</p>
+    <input type="text" id="licenseKeyInput" class="w-full bg-black/40 border border-purple-500 rounded-xl p-3 mt-4" placeholder="XXXX-XXXX-XXXX">
+    <button id="verifyLicenseBtn" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 py-2 rounded-full mt-4 font-bold">Verify & Unlock Premium</button>
+    <div id="licenseMsg" class="text-xs text-center mt-3 text-cyan-300"></div>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD MODAL -->
+<div id="adminModal" class="fixed inset-0 flex items-center justify-center z-[70] hidden backdrop-blur-md bg-black/60">
+  <div class="glass-modal w-[95%] max-w-4xl max-h-[85vh] overflow-y-auto p-6 rounded-2xl">
+    <div class="flex justify-between"><h2 class="text-2xl font-bold text-purple-300"><i class="fas fa-shield-alt"></i> Admin Dashboard</h2><button id="closeAdminModal" class="text-2xl">&times;</button></div>
+    <div id="adminAuthArea" class="mt-4">
+      <p class="mb-2">Enter admin password to modify content:</p>
+      <input type="password" id="adminPassInput" class="bg-black/40 border rounded-xl p-2 w-64" placeholder="password">
+      <button id="adminAuthBtn" class="bg-purple-700 px-4 py-1 rounded-full ml-2">Login</button>
+      <div id="adminAuthError" class="text-red-400 text-sm mt-1"></div>
+    </div>
+    <div id="adminPanelContent" class="hidden mt-5 space-y-8">
+      <!-- License Management -->
+      <div>
+        <h3 class="text-xl font-semibold"><i class="fas fa-key"></i> License Key Management</h3>
+        <div class="grid md:grid-cols-2 gap-4 mt-2">
+          <div class="bg-black/30 p-4 rounded-xl">
+            <p class="font-bold">Generate Random Key</p>
+            <select id="expirySelect" class="bg-black/40 border rounded-lg p-1 text-sm">
+              <option value="30">30 Days</option>
+              <option value="365">1 Year</option>
+              <option value="lifetime">Lifetime (NEVER)</option>
+            </select>
+            <button id="generateKeyBtn" class="bg-green-600 px-3 py-1 rounded-full text-sm ml-2 mt-2">Generate</button>
+            <div id="newKeyDisplay" class="mt-2 text-cyan-300 text-xs break-all"></div>
+          </div>
+          <div class="bg-black/30 p-4 rounded-xl">
+            <p class="font-bold">Add Custom Key</p>
+            <input type="text" id="customKeyInput" class="bg-black/40 border rounded-lg p-1 w-full text-sm" placeholder="e.g., KAVIYA-PRO-2026">
+            <select id="customExpiry" class="bg-black/40 border rounded-lg p-1 text-sm mt-2 w-full">
+              <option value="30">30 Days</option>
+              <option value="365">1 Year</option>
+              <option value="lifetime">Lifetime</option>
+            </select>
+            <button id="addCustomKeyBtn" class="bg-blue-600 px-3 py-1 rounded-full text-sm mt-2">Add Custom Key</button>
+          </div>
+        </div>
+        <div class="mt-4">
+          <p class="font-bold">All Stored Keys <span class="text-xs text-gray-400">(Firebase)</span></p>
+          <div id="keysList" class="max-h-48 overflow-y-auto text-sm space-y-1 mt-2"></div>
+        </div>
+      </div>
+      <!-- Download Links & Notice -->
+      <div class="border-t border-white/20 pt-4">
+        <h3 class="text-xl font-semibold"><i class="fas fa-download"></i> Download URLs</h3>
+        <label class="block text-sm">Free Version Link:</label>
+        <input type="url" id="adminFreeLink" class="w-full bg-black/40 border rounded-lg p-2">
+        <label class="block text-sm mt-2">Premium Version Link:</label>
+        <input type="url" id="adminPremiumLink" class="w-full bg-black/40 border rounded-lg p-2">
+        <label class="block text-sm mt-2">Site Notice:</label>
+        <input type="text" id="adminNoticeText" class="w-full bg-black/40 border rounded-lg p-2">
+        <div class="flex gap-3 mt-3">
+          <button id="saveAdminConfig" class="bg-blue-600 px-5 py-2 rounded-full">💾 Save Changes</button>
+          <button id="resetDefaultConfig" class="bg-gray-700 px-5 py-2 rounded-full">Reset Defaults</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ========== YOUR FIREBASE CONFIGURATION ==========
+  const firebaseConfig = {
+    apiKey: "AIzaSyAzeGtgvFnO-vQUQQjWHmLe3aAm97523wQ",
+    authDomain: "mr-kaviya-af807.firebaseapp.com",
+    projectId: "mr-kaviya-af807",
+    storageBucket: "mr-kaviya-af807.firebasestorage.app",
+    messagingSenderId: "667851165389",
+    appId: "1:667851165389:web:c8e7706f9c3f42cbd0a384",
+    measurementId: "G-6VPRWDZPGV"
+  };
+  // Initialize Firebase (compat version)
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+  const licensesRef = db.ref('licenses');
+
+  // ========== GLOBAL STATE ==========
+  let premiumUnlocked = false;
+  let currentLicenseKey = null;
+  let expiryDate = null; // Date object or "NEVER"
+  let countdownInterval = null;
+
+  // Default Config
+  const DEFAULT_FUNCTIONS = [
+    { title: "Process Killer (30-40 targets)", desc: "Instantly terminate telemetry & bloatware", icon: "fas fa-skull-crosswalk" },
+    { title: "0.5ms Input Lag Lock", desc: "USB optimization & interrupt affinity", icon: "fas fa-tachometer-alt" },
+    { title: "Kernel Priority Tuning", desc: "Force high-performance CPU scheduler", icon: "fas fa-microchip" },
+    { title: "Registry Cleaner", desc: "Deep NTFS & system tweaks", icon: "fas fa-broom" }
+  ];
+  const DEFAULT_LINKS = { free: "#", premium: "#" };
+  const DEFAULT_NOTICE = "🔥 New Update v3.2: Reduced input lag by 22% | Free Fire Configs added!";
+
+  let appConfig = {
+    functions: [...DEFAULT_FUNCTIONS],
+    downloadLinks: { ...DEFAULT_LINKS },
+    noticeText: DEFAULT_NOTICE
+  };
+
+  // Helper Functions
+  function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+  function applyConfigToUI() {
+    const grid = document.getElementById("functionsGrid");
+    if(grid) {
+      grid.innerHTML = appConfig.functions.map(f => `
+        <div class="glass-card p-5 text-center hover-glow transition-all">
+          <i class="${f.icon || 'fas fa-cog'} text-4xl text-cyan-400 mb-3"></i>
+          <h3 class="text-xl font-bold">${escapeHtml(f.title)}</h3>
+          <p class="text-gray-300 text-sm mt-1">${escapeHtml(f.desc)}</p>
+        </div>
+      `).join('');
+    }
+    const freeBtn = document.getElementById("freeDownloadBtn");
+    if(freeBtn) freeBtn.href = appConfig.downloadLinks.free || "#";
+    const premiumDirect = document.getElementById("premiumDirectLink");
+    if(premiumDirect) premiumDirect.href = appConfig.downloadLinks.premium || "#";
+    const noticeDiv = document.getElementById("siteNotice");
+    if(noticeDiv) noticeDiv.innerText = appConfig.noticeText;
+  }
+
+  function saveConfigToLocal() {
+    localStorage.setItem("mrkaviya_config", JSON.stringify({ functions: appConfig.functions, downloadLinks: appConfig.downloadLinks, noticeText: appConfig.noticeText }));
+  }
+
+  function loadConfig() {
+    const stored = localStorage.getItem("mrkaviya_config");
+    if(stored) {
+      try {
+        let parsed = JSON.parse(stored);
+        appConfig = { ...appConfig, ...parsed, functions: parsed.functions || DEFAULT_FUNCTIONS, downloadLinks: { ...appConfig.downloadLinks, ...parsed.downloadLinks } };
+      } catch(e) {}
+    }
+    applyConfigToUI();
+  }
+
+  // ========== LICENSE VALIDATION (Firebase + GitHub fallback) ==========
+  async function validateLicenseAgainstGitHub(key) {
+    try {
+      const response = await fetch("https://raw.githubusercontent.com/kavindu2995/mrkaviya-license-server/main/licenses.txt");
+      if(!response.ok) return false;
+      const text = await response.text();
+      const lines = text.split(/\r?\n/);
+      for(let line of lines) {
+        if(line.startsWith("#") || line.trim() === "") continue;
+        const parts = line.split("|");
+        if(parts[0].trim() === key.trim()) {
+          // if there's expiry info in the last part, check it
+          const expiryRaw = parts[parts.length-1].trim();
+          if(expiryRaw.toUpperCase() === "NEVER") return true;
+          const expiryDateGit = new Date(expiryRaw);
+          if(!isNaN(expiryDateGit.getTime())) {
+            return expiryDateGit >= new Date();
+          }
+          return true; // no expiry info, treat as valid
+        }
+      }
+      return false;
+    } catch(e) {
+      console.warn("GitHub fetch failed", e);
+      return false;
+    }
+  }
+
+  async function validateLicenseKey(key) {
+    // First, check Firebase
+    const snapshot = await licensesRef.orderByChild('key').equalTo(key).once('value');
+    let valid = false;
+    let expiryFromDB = null;
+    if(snapshot.exists()) {
+      const data = snapshot.val();
+      const record = Object.values(data)[0];
+      if(record.status === "Active") {
+        if(record.expiry === "NEVER") {
+          valid = true;
+          expiryFromDB = "NEVER";
+        } else {
+          const expDate = new Date(record.expiry);
+          if(expDate >= new Date()) {
+            valid = true;
+            expiryFromDB = record.expiry;
+          }
+        }
+      }
+    }
+    // If not valid in Firebase, fallback to GitHub
+    if(!valid) {
+      const gitValid = await validateLicenseAgainstGitHub(key);
+      if(gitValid) {
+        valid = true;
+        // We don't have expiry from GitHub, set a default (maybe 30 days from now)
+        expiryFromDB = new Date(Date.now() + 30*24*60*60*1000).toISOString().slice(0,10);
+      }
+    }
+    return { valid, expiry: expiryFromDB };
+  }
+
+  async function attemptUnlock(key) {
+    const msgDiv = document.getElementById("licenseMsg");
+    if(!key) { msgDiv.innerText = "❌ Please enter a license key"; return false; }
+    msgDiv.innerText = "⏳ Verifying with secure servers...";
+    const result = await validateLicenseKey(key);
+    if(result.valid) {
+      premiumUnlocked = true;
+      currentLicenseKey = key;
+      expiryDate = result.expiry;
+      sessionStorage.setItem("premium_unlocked", "true");
+      sessionStorage.setItem("license_key", key);
+      sessionStorage.setItem("expiry", result.expiry || "NEVER");
+      msgDiv.innerHTML = "✅ PREMIUM UNLOCKED! Reloading UI...";
+      applyPremiumUI();
+      document.getElementById("licenseModal").classList.add("hidden");
+      return true;
+    } else {
+      msgDiv.innerText = "❌ Invalid license key or key expired.";
+      return false;
+    }
+  }
+
+  function applyPremiumUI() {
+    // Show premium user info, change styling
+    document.getElementById("premiumUserInfo").classList.remove("hidden");
+    document.getElementById("heroCard").classList.add("premium-glow");
+    // Enable premium download button
+    document.getElementById("premiumLinkContainer").classList.remove("hidden");
+    document.getElementById("premiumDirectLink").href = appConfig.downloadLinks.premium || "#";
+    // Start countdown if expiry is not NEVER
+    if(expiryDate && expiryDate !== "NEVER") {
+      const expiryTimestamp = new Date(expiryDate).getTime();
+      startCountdown(expiryTimestamp);
+    } else {
+      document.getElementById("expiryCountdown").innerHTML = "Lifetime Access";
+    }
+    // Also change the hero button to "Premium Active"
+    const premiumBtn = document.getElementById("premiumHeroBtn");
+    premiumBtn.innerHTML = "✨ PREMIUM ACTIVE";
+    premiumBtn.disabled = true;
+    premiumBtn.classList.add("opacity-50");
+    // Add PRO badge style
+    const badge = document.getElementById("proBadge");
+    badge.classList.add("animate-pulse");
+  }
+
+  function startCountdown(expiryTimestamp) {
+    if(countdownInterval) clearInterval(countdownInterval);
+    function update() {
+      const now = new Date().getTime();
+      const distance = expiryTimestamp - now;
+      if(distance < 0) {
+        document.getElementById("expiryCountdown").innerHTML = "EXPIRED";
+        clearInterval(countdownInterval);
+        return;
+      }
+      const days = Math.floor(distance / (1000*60*60*24));
+      const hours = Math.floor((distance % (1000*60*60*24)) / (1000*60*60));
+      const minutes = Math.floor((distance % (1000*60*60)) / (1000*60));
+      const seconds = Math.floor((distance % (1000*60)) / 1000);
+      document.getElementById("expiryCountdown").innerHTML = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+    }
+    update();
+    countdownInterval = setInterval(update, 1000);
+  }
+
+  function checkStoredPremium() {
+    const stored = sessionStorage.getItem("premium_unlocked");
+    if(stored === "true") {
+      premiumUnlocked = true;
+      currentLicenseKey = sessionStorage.getItem("license_key");
+      expiryDate = sessionStorage.getItem("expiry");
+      applyPremiumUI();
+    }
+  }
+
+  // ========== ADMIN FUNCTIONS ==========
+  const ADMIN_PASSWORD = "admin123";
+  let adminLogged = false;
+
+  async function loadKeysFromFirebase() {
+    const snapshot = await licensesRef.once('value');
+    const keys = [];
+    snapshot.forEach(child => {
+      keys.push({ id: child.key, ...child.val() });
+    });
+    const container = document.getElementById("keysList");
+    if(!container) return;
+    if(keys.length === 0) {
+      container.innerHTML = "<div class='text-gray-400'>No keys stored yet.</div>";
+      return;
+    }
+    container.innerHTML = keys.map(k => `
+      <div class="flex justify-between items-center bg-black/30 p-2 rounded text-sm">
+        <span class="font-mono">${k.key}</span>
+        <span class="${k.status === 'Active' ? 'text-green-400' : 'text-red-400'}">${k.status}</span>
+        <span class="text-xs text-gray-400">${k.expiry === "NEVER" ? "Lifetime" : k.expiry}</span>
+        <button class="delete-key text-red-400 text-xs" data-id="${k.id}"><i class="fas fa-trash"></i></button>
+      </div>
+    `).join('');
+    // attach delete handlers
+    document.querySelectorAll(".delete-key").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-id");
+        await licensesRef.child(id).remove();
+        loadKeysFromFirebase();
+      });
+    });
+  }
+
+  function generateRandomKey() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';
+    let key = '';
+    for(let i=0;i<4;i++) {
+      for(let j=0;j<4;j++) key += chars[Math.floor(Math.random() * chars.length)];
+      if(i<3) key += '-';
+    }
+    return key;
+  }
+
+  async function addKeyToFirebase(key, expiryOption) {
+    let expiryStr;
+    if(expiryOption === "lifetime") expiryStr = "NEVER";
+    else {
+      const days = parseInt(expiryOption);
+      const expDate = new Date();
+      expDate.setDate(expDate.getDate() + days);
+      expiryStr = expDate.toISOString().slice(0,10);
+    }
+    await licensesRef.push({
+      key: key,
+      status: "Active",
+      expiry: expiryStr,
+      createdAt: new Date().toISOString()
+    });
+    loadKeysFromFirebase();
+  }
+
+  // Admin UI handlers
+  document.getElementById("generateKeyBtn")?.addEventListener("click", async () => {
+    const expiry = document.getElementById("expirySelect").value;
+    const newKey = generateRandomKey();
+    await addKeyToFirebase(newKey, expiry);
+    document.getElementById("newKeyDisplay").innerHTML = `Generated: ${newKey} (${expiry === "lifetime" ? "Lifetime" : expiry+" days"})`;
+  });
+  document.getElementById("addCustomKeyBtn")?.addEventListener("click", async () => {
+    const customKey = document.getElementById("customKeyInput").value.trim();
+    if(!customKey) return;
+    const expiry = document.getElementById("customExpiry").value;
+    await addKeyToFirebase(customKey, expiry);
+    document.getElementById("customKeyInput").value = "";
+    alert("Custom key added!");
+  });
+
+  // Admin authentication and panel
+  function showAdminDashboard() {
+    document.getElementById("adminAuthArea").classList.add("hidden");
+    document.getElementById("adminPanelContent").classList.remove("hidden");
+    loadKeysFromFirebase();
+    document.getElementById("adminFreeLink").value = appConfig.downloadLinks.free;
+    document.getElementById("adminPremiumLink").value = appConfig.downloadLinks.premium;
+    document.getElementById("adminNoticeText").value = appConfig.noticeText;
+  }
+
+  // ========== INITIALIZATION ==========
+  window.addEventListener("DOMContentLoaded", () => {
+    // Loading animation
+    let percent = 0;
+    const fill = document.getElementById("loadFill");
+    const percentSpan = document.getElementById("loadPercent");
+    const interval = setInterval(() => {
+      percent += Math.floor(Math.random() * 12) + 3;
+      if(percent >= 100) { percent = 100; clearInterval(interval); setTimeout(()=>{ document.getElementById("loadingScreen").style.opacity="0"; setTimeout(()=>{ document.getElementById("loadingScreen").style.display="none"; }, 500); }, 200); }
+      if(fill) fill.style.width = percent + "%";
+      if(percentSpan) percentSpan.innerText = percent + "%";
+    }, 60);
+    loadConfig();
+    checkStoredPremium();
+
+    // Mobile menu toggle
+    const menuBtn = document.getElementById("menuBtn");
+    const mobileMenu = document.getElementById("mobileMenu");
+    if(menuBtn) menuBtn.onclick = () => { mobileMenu.classList.toggle("hidden"); };
+
+    // Login modal triggers
+    const loginBtns = [document.getElementById("loginNavBtn"), document.getElementById("premiumHeroBtn"), document.getElementById("premiumDownloadTrigger"), document.getElementById("mobileLoginBtn")];
+    loginBtns.forEach(btn => { if(btn) btn.onclick = (e) => { e.preventDefault(); document.getElementById("licenseModal").classList.remove("hidden"); }; });
+    document.getElementById("closeLicenseModal").onclick = () => document.getElementById("licenseModal").classList.add("hidden");
+    document.getElementById("verifyLicenseBtn").onclick = async () => { const key = document.getElementById("licenseKeyInput").value; await attemptUnlock(key); };
+
+    // Admin modal
+    const adminBtns = [document.getElementById("adminNavBtn"), document.getElementById("mobileAdminBtn")];
+    adminBtns.forEach(btn => { if(btn) btn.onclick = () => { document.getElementById("adminModal").classList.remove("hidden"); document.getElementById("adminAuthArea").classList.remove("hidden"); document.getElementById("adminPanelContent").classList.add("hidden"); document.getElementById("adminPassInput").value = ""; document.getElementById("adminAuthError").innerText = ""; }; });
+    document.getElementById("closeAdminModal").onclick = () => document.getElementById("adminModal").classList.add("hidden");
+    document.getElementById("adminAuthBtn").onclick = () => {
+      const pwd = document.getElementById("adminPassInput").value;
+      if(pwd === ADMIN_PASSWORD) { showAdminDashboard(); }
+      else { document.getElementById("adminAuthError").innerText = "Wrong password!"; }
+    };
+    document.getElementById("saveAdminConfig").onclick = () => {
+      appConfig.downloadLinks.free = document.getElementById("adminFreeLink").value;
+      appConfig.downloadLinks.premium = document.getElementById("adminPremiumLink").value;
+      appConfig.noticeText = document.getElementById("adminNoticeText").value;
+      saveConfigToLocal();
+      applyConfigToUI();
+      alert("✅ Configuration saved!");
+      if(premiumUnlocked) document.getElementById("premiumDirectLink").href = appConfig.downloadLinks.premium;
+    };
+    document.getElementById("resetDefaultConfig").onclick = () => {
+      appConfig.functions = JSON.parse(JSON.stringify(DEFAULT_FUNCTIONS));
+      appConfig.downloadLinks = { ...DEFAULT_LINKS };
+      appConfig.noticeText = DEFAULT_NOTICE;
+      saveConfigToLocal();
+      applyConfigToUI();
+      if(!document.getElementById("adminPanelContent").classList.contains("hidden")) {
+        document.getElementById("adminFreeLink").value = appConfig.downloadLinks.free;
+        document.getElementById("adminPremiumLink").value = appConfig.downloadLinks.premium;
+        document.getElementById("adminNoticeText").value = appConfig.noticeText;
+      }
+      alert("Defaults restored");
+    };
+    document.getElementById("contactForm").addEventListener("submit", (e) => { e.preventDefault(); alert("✅ Message sent! MR KAVIYA team will reply within 24h."); e.target.reset(); });
+    // close modals on outside click
+    window.onclick = (e) => { if(e.target.classList && e.target.classList.contains("fixed")) { if(e.target.id === "licenseModal") document.getElementById("licenseModal").classList.add("hidden"); if(e.target.id === "adminModal") document.getElementById("adminModal").classList.add("hidden"); } };
+  });
+</script>
+</body>
+</html>
